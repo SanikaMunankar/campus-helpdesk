@@ -1,0 +1,4 @@
+campus_ext 0.0.1 version-16 (fbcb762)
+frappe 16.68.0 version-16 (1e59ebb)
+helpdesk 16.4.0 version-16 (251c77e)
+telephony 0.0.1 develop (ce3eed5)

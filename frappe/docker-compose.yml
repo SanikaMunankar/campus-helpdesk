@@ -1,0 +1,20 @@
+services:
+  mariadb:
+    image: mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "123"
+    volumes:
+      - db-data:/var/lib/mysql
+  redis:
+    image: redis@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+  frappe:
+    image: frappe/bench@sha256:2daa71bf2c852fbfbc2ca206178877b2fedb2c3b6da3882ef24d4ab0a2d7135d
+    command: bash /workspace/init.sh
+    depends_on: [mariadb, redis]
+    volumes:
+      - .:/workspace
+    ports:
+      - "8000:8000"
+volumes:
+  db-data:
