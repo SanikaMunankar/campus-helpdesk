@@ -127,7 +127,7 @@ campus-helpdesk/
 │   ├── src/
 │   │   ├── App.jsx          The screen
 │   │   ├── main.jsx         Starts React
-│   │   └── index.css        Styling
+│   │   └── style.css        Styling
 │   ├── vite.config.js       Sends /api requests to Python
 │   └── package.json         JavaScript packages
 └── frappe/
