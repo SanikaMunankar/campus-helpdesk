@@ -21,6 +21,8 @@ async function api(path, body) {
 }
 
 const options = (list) => list.map((x) => <option key={x}>{x}</option>)
+const tone = (status) => status.toLowerCase().replace(' ', '-')
+const Badge = ({ status }) => <span className={`badge ${tone(status)}`}>{status}</span>
 
 export default function App() {
   const [form, setForm] = useState(EMPTY)
@@ -43,7 +45,12 @@ export default function App() {
   }
 
   const show = (error) => setMessage(error.message)
- useEffect(() => { if (!message) return; const t = setTimeout(() => setMessage(""), 4000); return () => clearTimeout(t) }, [message])
+
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(''), 4000)
+    return () => clearTimeout(timer)
+  }, [message])
 
   useEffect(() => { loadList().catch(show) }, [filter])
 
@@ -74,56 +81,83 @@ export default function App() {
     value: form[name],
     onChange: (e) => setForm({ ...form, [name]: e.target.value }),
   })
+  const pick = (name) => (e) => setFilter({ ...filter, [name]: e.target.value })
 
   return (
-    <main>
-      <h1>Campus Helpdesk</h1>
-      {message && <p className="message">{message}</p>}
+    <>
+      <header>
+        <h1>Helpdesk Dashboard</h1>
+      </header>
 
-      <form onSubmit={create} noValidate>
-        <h2>Report an issue</h2>
-        <input placeholder="Title" {...field('title')} />
-        <textarea placeholder="Description" {...field('description')} />
-        <select {...field('category')}>{options(CATEGORIES)}</select>
-        <input placeholder="Your email" {...field('requester_email')} />
-        <button>Create ticket</button>
-      </form>
+      <main>
+        <form className="panel" onSubmit={create} noValidate>
+          <h2>Report an issue</h2>
+          <label>Title<input {...field('title')} /></label>
+          <label>Description<textarea {...field('description')} /></label>
+          <label>Category<select {...field('category')}>{options(CATEGORIES)}</select></label>
+          <label>Your email<input type="email" {...field('requester_email')} /></label>
+          <button className="primary">Create ticket</button>
+        </form>
 
-      <section>
-        <h2>Tickets</h2>
-        <select value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value })}>
-          <option value="">All statuses</option>{options(STATUSES)}
-        </select>
-        <select value={filter.category} onChange={(e) => setFilter({ ...filter, category: e.target.value })}>
-          <option value="">All categories</option>{options(CATEGORIES)}
-        </select>
-        {tickets.map((t) => (
-          <button key={t.id} className="row" onClick={() => { setMessage(''); setNote(''); open(t.id).catch(show) }}>
-            {t.id} · {t.title} · {t.status}
-          </button>
-        ))}
-        {!tickets.length && <p>No tickets found.</p>}
-      </section>
-
-      {ticket && (
-        <section>
-          <h2>{ticket.id}: {ticket.title}</h2>
-          <p>{ticket.description}</p>
-          <p>{ticket.category} · {ticket.requester_email} · <b>{ticket.status}</b></p>
-          <textarea placeholder="Resolution note" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button onClick={() => move('In Progress')}>Start progress</button>
-          <button onClick={() => move('Resolved')}>Resolve</button>
-          <h3>History</h3>
-          <ul>
-            {history.map((h) => (
-              <li key={h.creation}>
-                {h.creation.slice(0, 19)}: {h.from_status} → {h.to_status}
-                {h.note && ` (${h.note})`}
-              </li>
+        <section className="panel">
+          <h2>Tickets</h2>
+          <div className="filters">
+            <select aria-label="Status" value={filter.status} onChange={pick('status')}>
+              <option value="">All statuses</option>{options(STATUSES)}
+            </select>
+            <select aria-label="Category" value={filter.category} onChange={pick('category')}>
+              <option value="">All categories</option>{options(CATEGORIES)}
+            </select>
+          </div>
+          <div className="list">
+            {tickets.map((t) => (
+              <button
+                key={t.id}
+                className={`row ${tone(t.status)} ${ticket?.id === t.id ? 'selected' : ''}`}
+                onClick={() => { setMessage(''); setNote(''); open(t.id).catch(show) }}
+              >
+                <span><b>{t.title}</b><small>#{t.id}, {t.category}</small></span>
+                <Badge status={t.status} />
+              </button>
             ))}
-          </ul>
+            {!tickets.length && <p>No tickets match. Change the filters or create one.</p>}
+          </div>
         </section>
-      )}
-    </main>
+
+        <section className="panel detail">
+          {!ticket ? (
+            <>
+              <h2>Ticket details</h2>
+              <p className="muted">Select a ticket to see its details and history.</p>
+            </>
+          ) : (
+            <>
+              <Badge status={ticket.status} />
+              <h2>#{ticket.id} {ticket.title}</h2>
+              <p>{ticket.description}</p>
+              <p className="muted">{ticket.category}, reported by {ticket.requester_email}</p>
+              <label>Resolution note<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+              <div className="actions">
+                <button onClick={() => move('In Progress')}>Start progress</button>
+                <button className="primary" onClick={() => move('Resolved')}>Resolve</button>
+              </div>
+              <h3>History</h3>
+              {!history.length && <p className="muted">No status changes yet.</p>}
+              <ol>
+                {history.map((h) => (
+                  <li key={h.creation}>
+                    <b>{h.from_status} to {h.to_status}</b>
+                    <small>{h.creation.slice(0, 19)}</small>
+                    {h.note && <p>{h.note}</p>}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
+      </main>
+
+      {message && <p className="toast" role="status">{message}</p>}
+    </>
   )
 }
