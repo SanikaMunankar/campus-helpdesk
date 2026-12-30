@@ -26,7 +26,6 @@ A ticket moves one way: **Open → In Progress → Resolved**. A note is needed 
 |---|---|---|
 | Frappe | 16.68.0 | `1e59ebb8121933131de8bea83d58e8e6c80ac43b` |
 | Helpdesk | 16.4.0 | `251c77ee432d943c5bba371a517c7b3c858e8346` |
-| Telephony | 0.0.1 | `ce3eed5283b4145c4d9fd9e79f3fc24aff0a5896` |
 | Node | 26.15.1 | |
 | Python | 3.14 | |
 
