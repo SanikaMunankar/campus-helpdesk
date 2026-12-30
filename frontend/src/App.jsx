@@ -147,7 +147,7 @@ export default function App() {
                 {history.map((h) => (
                   <li key={h.creation}>
                     <b>{h.from_status} to {h.to_status}</b>
-                    <small>{h.creation.slice(0, 19)}</small>
+                    <small>{h.creation.slice(0, 10).split("-").reverse().join("-")} {h.creation.slice(11, 19)}</small>
                     {h.note && <p>{h.note}</p>}
                   </li>
                 ))}
